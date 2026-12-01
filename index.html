@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuperar senha - Nerocar Viagens</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #101827;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+    .card {
+      width: 90%;
+      max-width: 380px;
+      padding: 28px;
+      box-sizing: border-box;
+      background: #1e293b;
+      border-radius: 16px;
+    }
+    h2 { text-align: center; }
+    p { color: #cbd5e1; text-align: center; }
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      background: #16a34a;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #mensagem {
+      margin-top: 16px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Nerocar Viagens</h2>
+    <p>Cadastre sua nova senha.</p>
+
+    <input type="password" id="senha"
+      placeholder="Nova senha" autocomplete="new-password">
+
+    <input type="password" id="confirmar"
+      placeholder="Confirme a nova senha" autocomplete="new-password">
+
+    <button onclick="alterarSenha()">Salvar nova senha</button>
+    <div id="mensagem"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const supabase = createClient(
+      'https://ivulbpnaijvvvfavapmw.supabase.co',
+      'sb_publishable_hYmMp1OasNPB_y1xRjOPkg_sG_Q_GUL'
+    );
+
+    const mensagem = document.getElementById('mensagem');
+
+    async function iniciar() {
+      const { error } = await supabase.auth.getSession();
+      if (error) mensagem.textContent = error.message;
+    }
+
+    iniciar();
+
+    window.alterarSenha = async function() {
+      const senha = document.getElementById('senha').value;
+      const confirmar = document.getElementById('confirmar').value;
+
+      if (senha.length < 6) {
+        mensagem.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
+        return;
+      }
+
+      if (senha !== confirmar) {
+        mensagem.textContent = 'As senhas não coincidem.';
+        return;
+      }
+
+      const { error } = await supabase.auth.updateUser({
+        password: senha
+      });
+
+      if (error) {
+        mensagem.textContent = 'Erro: ' + error.message;
+        return;
+      }
+
+      mensagem.textContent = 'Senha alterada com sucesso! Você já pode entrar no aplicativo.';
+    };
+  </script>
+</body>
+</html>
